@@ -10,6 +10,7 @@
 - 桶样与捕集读数 `water_checks`，字段为 `bay`（工位）、`expected_l`（水表出水 L）、`actual_l`（桶中回收 L）、`cloud_ntu`（浊度 NTU）、`baseline`（已签基线）。模型约束位于 `backend/domain/water_checks_model.py`，规则位于 `water_checks_service.py`。
 - 溢漏异常与人工处置 `overflow_cards`，字段为 `reading`（桶样）、`distance`（平方稳健距离）、`cutoff`（留出阈值）、`state`（处置状态）、`token`（计算凭据）。模型约束位于 `backend/domain/overflow_cards_model.py`，规则位于 `overflow_cards_service.py`。
 - 废液桶移交回执 `water_handoffs`，字段为 `ticket`（处置单）、`full_bucket`（满桶编号）、`empty_code`（对侧空桶确认码）、`receiver`（转运核对员）。模型约束位于 `backend/domain/water_handoffs_model.py`，规则位于 `water_handoffs_service.py`。
+- 雨损秤单与工位归属 `weigh_tickets`，字段为 `batch`（批次）、`expected_l`、`actual_l`、`cloud_ntu`（三项读数）、`state`（待认/已入账）、`bay`（工位归属）、`distance`/`cutoff`/`score`（稳健距离、留出阈值及比值）、`source`（自动/复核员）。模型约束位于 `backend/domain/weigh_tickets_model.py`，配单规则位于 `weigh_tickets_service.py` 与 `matching.py`。
 
 团队为模拟的8 人赛事后勤班，负责流动洗车区的捕集桶。
 
@@ -54,6 +55,7 @@ Compose 运行 Nginx、Python FastAPI、独立 Redis 消费进程、SQL 数据�
 | 桶样与捕集读数 | `/water_checks` /water_checks/weigh-bucket | `frontend/src/pages/water_checks.js` |
 | 溢漏异常与人工处置 | `/overflow_cards` /overflow_cards/score-leak，/overflow_cards/open-overflow，/overflow_cards/confirm-patch | `frontend/src/pages/overflow_cards.js` |
 | 废液桶移交回执 | `/water_handoffs` /water_handoffs/handoff-water | `frontend/src/pages/water_handoffs.js` |
+| 秤单补录与工位配单 | `/weigh_tickets` /weigh_tickets/intake，/weigh_tickets/auto-post，/weigh_tickets/claim | `frontend/src/pages/weigh_tickets.js` |
 
 SQL 实体与约束在 `backend/domain` 下维护。前端使用原生 ES modules。核心算子为 稳健协方差 MCD。用稳健协方差估计捕集差与浊度的中心与分散，留出九条 0.95 分位与测试点平方 Mahalanobis 距离比较。
 
